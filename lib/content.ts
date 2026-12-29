@@ -1,3 +1,4 @@
+import { blogParts } from '@/content/blogPosts';
 import { pieces } from '@/lib/pieces';
 import { series } from '@/content/series';
 import { pillars, pillarById } from '@/content/pillars';
@@ -60,6 +61,6 @@ export const journalPieces = (): Piece[] =>
   allPieces().filter((p) => p.type === 'essay' || p.type === 'visual');
 
 export const seriesWithCounts = () =>
-  series.map((s) => ({ ...s, count: piecesInSeries(s.slug).length }));
+  series.map((s) => ({ ...s, count: piecesInSeries(s.slug).length + blogParts(s.slug).length }));
 
 export { pillars, pillarById, series };
