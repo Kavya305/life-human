@@ -1,3 +1,4 @@
+import { blogParts } from '@/content/blogPosts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -40,6 +41,8 @@ export default async function SeriesPage({
 
   const pillar = pillarById(s.pillar);
   const parts = piecesInSeries(s.slug);
+  const external = blogParts(s.slug);
+  const count = parts.length + external.length;
 
   return (
     <div data-pillar={s.pillar}>
@@ -65,13 +68,13 @@ export default async function SeriesPage({
       <section className={`shell ${styles.parts}`} aria-labelledby="parts-h">
         <Eyebrow as="h2">
           <span id="parts-h">
-            {parts.length} {parts.length === 1 ? 'piece' : 'pieces'} so far
+            {count} {count === 1 ? 'piece' : 'pieces'} so far
           </span>
         </Eyebrow>
 
         {/* A series is an ordered reading, so it is set as a numbered list
             rather than a grid of cards. */}
-        {parts.length ? (
+        {count ? (
           <ol className={styles.list}>
             {parts.map((piece, i) => (
               <Reveal as="li" key={piece.slug} delay={i * 60}>
@@ -91,6 +94,21 @@ export default async function SeriesPage({
                   </span>
                 </Link>
               </Reveal>
+            ))}
+            {external.map(post => (
+              <li key={post.href}>
+                <a href={post.href} className={styles.row}>
+                  <span className={styles.part} aria-hidden="true">
+                    {String(post.part).padStart(2, '0')}
+                  </span>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowTitle}>{post.title}</span>
+                  </span>
+                  <span className={styles.rowMeta}>
+                    Blog · <time dateTime={post.date}>{formatDate(post.date)}</time>
+                  </span>
+                </a>
+              </li>
             ))}
           </ol>
         ) : (

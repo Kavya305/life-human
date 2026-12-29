@@ -1,10 +1,11 @@
+import { blogParts } from '@/content/blogPosts';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { pieces } from '@/lib/pieces';
 import { pillarById } from '@/content/pillars';
 import { seriesBySlug } from '@/content/series';
-import { pieceBySlug, resolveSlugs, nextExploration, worldOf } from '@/lib/content';
+import { pieceBySlug, resolveSlugs, piecesInSeries, nextExploration, worldOf } from '@/lib/content';
 import { formatDate, typeLabel } from '@/lib/format';
 import { Plate } from '@/components/primitives/Plate';
 import { Prose } from '@/components/primitives/Prose';
@@ -54,6 +55,14 @@ export default async function PiecePage({
   const related = resolveSlugs(piece.relatedIdeas);
   const next = nextExploration(piece);
   const world = worldOf(piece);
+  const parts = inSeries ? piecesInSeries(inSeries.slug) : [];
+  const index = parts.findIndex(entry => entry.slug === piece.slug);
+  const continuation = inSeries && index >= 0
+    ? blogParts(inSeries.slug).find(post => post.part === (piece.part ?? index + 1) + 1)
+    : undefined;
+  const previous = inSeries?.slug === 'srimad-bhagavatam' && index > 0 && index === parts.length - 1
+    ? parts[index - 1]
+    : undefined;
 
   return (
     <article data-pillar={piece.pillar}>
@@ -213,7 +222,32 @@ export default async function PiecePage({
       ) : null}
 
       {/* ── Next ─────────────────────────────────────────────────────── */}
-      {next && (
+      {continuation && (
+        <nav className={styles.nextWrap} aria-label="Continue this series">
+          <a className={styles.next} href={continuation.href}>
+            <span className="shell">
+              <span className={styles.nextLabel}>Next in this series · Blog</span>
+              <span className={styles.nextTitle}>{continuation.title} →</span>
+            </span>
+          </a>
+        </nav>
+      )}
+      {previous && inSeries && (
+        <nav className={styles.nextWrap} aria-label="Series navigation">
+          <div className={styles.next}>
+            <span className="shell">
+              <span className={styles.nextLabel}>Previous in series</span>
+              <Link className={styles.nextTitle} href={`/explore/${previous.slug}`}>
+                ← {previous.title}
+              </Link>
+              <Link className={styles.nextTitle} href={`/series/${inSeries.slug}`}>
+                All {parts.length} parts
+              </Link>
+            </span>
+          </div>
+        </nav>
+      )}
+      {!previous && next && (
         <Reveal as="section" className={styles.nextWrap}>
           <Link
             href={`/explore/${next.slug}`}

@@ -1,3 +1,5 @@
+import { blogHome, blogPosts } from '@/content/blogPosts';
+import { formatDate } from '@/lib/format';
 import type { Metadata } from 'next';
 import { journalPieces } from '@/lib/content';
 import { PageHeader } from '@/components/primitives/PageHeader';
@@ -24,6 +26,18 @@ export default function JournalPage() {
       />
 
       <div className="shell">
+        <section className={styles.blog} aria-labelledby="blog-heading">
+          <h2 id="blog-heading">Latest from the blog</h2>
+          <ul>
+            {blogPosts.map(post => (
+              <li key={post.href}>
+                <a href={post.href}>{post.title}</a>
+                <time dateTime={post.date}>{formatDate(post.date)}</time>
+              </li>
+            ))}
+          </ul>
+          <a href={blogHome}>All blog posts</a>
+        </section>
         <ul className={styles.list}>
           {written.map((piece, i) => (
             <Reveal as="li" key={piece.slug} delay={(i % 3) * 80}>

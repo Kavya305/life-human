@@ -6,3 +6,37 @@
   grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
   gap: clamp(2.5rem, 5vw, 4rem) clamp(1.75rem, 3.5vw, 3rem);
 }
+
+.blog {
+  margin-block-end: clamp(3rem, 7vw, 5rem);
+}
+
+.blog h2 {
+  font: 400 var(--step-2) var(--serif);
+}
+
+.blog ul {
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+}
+
+.blog li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+  padding-block: 1rem;
+  border-block-end: 1px solid var(--rule);
+}
+
+.blog time {
+  color: var(--ink-2);
+  font: 0.875rem var(--sans);
+}
+
+.blog a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
